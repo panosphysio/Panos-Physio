@@ -1,0 +1,18 @@
+{
+  "name": "Personal Physio Manager",
+  "short_name": "Physio Manager",
+  "lang": "el",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f9",
+  "theme_color": "#17324d",
+  "description": "Προσωπικός διαχειριστής κατ' οίκον φυσικοθεραπείας",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

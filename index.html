@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17324d">
+<meta name="description" content="Προσωπικός διαχειριστής κατ' οίκον φυσικοθεραπείας">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Personal Physio Manager</title>
+<style>
+:root{--navy:#17324d;--blue:#245b83;--bg:#f3f6f9;--card:#fff;--ink:#172b3d;--muted:#607487;--line:#dce5ec;--green:#16784b;--red:#a63838}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:var(--navy);color:#fff;padding:20px 16px 16px;position:sticky;top:0;z-index:5}
+header h1{font-size:20px;margin:0 0 4px}header p{margin:0;color:#d4e0ea;font-size:13px}
+main{max-width:760px;margin:auto;padding:14px 12px 90px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:760px;margin:12px auto 0;padding:0 10px}
+nav button{padding:10px 4px;font-size:12px;border-radius:12px;background:#294a66;color:white;border:1px solid #54718a}
+nav button.active{background:#fff;color:var(--navy);font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 2px 8px #18334b0a}
+h2{font-size:19px;margin:4px 0 12px}h3{font-size:16px;margin:0 0 8px}
+label{display:block;font-size:13px;color:var(--muted);font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd7e0;border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+textarea{min-height:75px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button,.button{border:0;border-radius:11px;padding:12px 14px;background:var(--blue);color:#fff;font:inherit;font-weight:650;cursor:pointer}
+button.secondary{background:#e8eff4;color:var(--navy)}button.danger{background:#fff0f0;color:var(--red);border:1px solid #f0cccc}
+button.small{padding:8px 10px;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0;background:#fff}
+.item p{margin:5px 0;color:var(--muted);font-size:13px}
+.pill{display:inline-block;background:#eaf1f6;color:#31546f;border-radius:30px;padding:4px 8px;font-size:12px}
+.empty{padding:20px;text-align:center;color:var(--muted);border:1px dashed #cbd7e0;border-radius:12px}
+.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.notice{background:#fff8e8;border:1px solid #f0dfb8;padding:11px;border-radius:12px;font-size:13px;color:#684f1e}
+.success{color:var(--green)}.topstats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#294a66;border-radius:12px;padding:12px;color:#fff}.stat strong{font-size:24px;display:block}.stat span{font-size:12px;color:#d5e0e8}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:18px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+@media(max-width:420px){.row{grid-template-columns:1fr}nav button{font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Personal Physio Manager</h1>
+  <p>Ο προσωπικός σου βοηθός κατ’ οίκον φυσικοθεραπείας</p>
+  <nav aria-label="Κύρια πλοήγηση">
+    <button class="active" data-tab="home">Αρχική</button>
+    <button data-tab="patients">Ασθενείς</button>
+    <button data-tab="appointments">Ραντεβού</button>
+    <button data-tab="exercises">Ασκήσεις</button>
+  </nav>
+</header>
+<main>
+<section id="home" class="tab">
+  <div class="card">
+    <h2>Η σημερινή εικόνα</h2>
+    <div class="topstats">
+      <div class="stat"><strong id="todayCount">0</strong><span>Σημερινά ραντεβού</span></div>
+      <div class="stat"><strong id="patientCount">0</strong><span>Καταχωρισμένοι ασθενείς</span></div>
+    </div>
+    <div class="actions">
+      <button onclick="showTab('appointments')">+ Νέο ραντεβού</button>
+      <button class="secondary" onclick="showTab('patients')">+ Νέος ασθενής</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Τα επόμενα ραντεβού</h2>
+    <div id="homeAppointments"></div>
+  </div>
+  <div class="card">
+    <h2>Αντίγραφο ασφαλείας</h2>
+    <p class="muted">Κράτησε ένα ασφαλές αντίγραφο των δεδομένων σου. Το αρχείο περιλαμβάνει προσωπικά στοιχεία ασθενών· φύλαξέ το προστατευμένο.</p>
+    <div class="actions">
+      <button onclick="exportData()">Εξαγωγή αντιγράφου</button>
+      <button class="secondary" onclick="document.getElementById('importFile').click()">Επαναφορά αντιγράφου</button>
+      <input id="importFile" type="file" accept="application/json" class="hidden" onchange="importData(event)">
+    </div>
+  </div>
+  <div class="notice">Αυτή η έκδοση αποθηκεύει δεδομένα τοπικά σε αυτή τη συσκευή/φυλλομετρητή. Δεν είναι υπηρεσία κλινικού φακέλου και δεν πρέπει να καταχωρίζεις διαγνώσεις ή ευαίσθητο ιατρικό ιστορικό.</div>
+</section>
+
+<section id="patients" class="tab hidden">
+  <div class="card">
+    <h2>Καταχώριση ασθενούς</h2>
+    <input id="patientId" type="hidden">
+    <label>Ονοματεπώνυμο ή κωδικός</label><input id="pName" placeholder="π.χ. Ασθενής 001">
+    <div class="row">
+      <div><label>Κινητό τηλέφωνο</label><input id="pPhone" type="tel" placeholder="69xxxxxxxx"></div>
+      <div><label>Περιοχή</label><input id="pArea" placeholder="π.χ. Τούμπα"></div>
+    </div>
+    <div class="row">
+      <div><label>Αμοιβή ανά συνεδρία (€)</label><input id="pFee" type="number" min="0" step="0.5" placeholder="30"></div>
+      <div><label>Συχνότητα / σημείωση</label><input id="pFrequency" placeholder="π.χ. 2 φορές/εβδομάδα"></div>
+    </div>
+    <label>Οργανωτική σημείωση (χωρίς ιατρικά δεδομένα)</label><textarea id="pNotes" placeholder="π.χ. προτιμά απογευματινά ραντεβού"></textarea>
+    <div class="actions"><button onclick="savePatient()">Αποθήκευση ασθενούς</button><button class="secondary" onclick="clearPatientForm()">Καθαρισμός</button></div>
+  </div>
+  <div class="card"><h2>Λίστα ασθενών</h2><input id="patientSearch" placeholder="Αναζήτηση ονόματος ή περιοχής" oninput="renderPatients()"><div id="patientList"></div></div>
+</section>
+
+<section id="appointments" class="tab hidden">
+  <div class="card">
+    <h2>Νέο ραντεβού</h2>
+    <input id="appointmentId" type="hidden">
+    <label>Ασθενής</label><select id="aPatient"></select>
+    <div class="row">
+      <div><label>Ημερομηνία</label><input id="aDate" type="date"></div>
+      <div><label>Ώρα</label><input id="aTime" type="time"></div>
+    </div>
+    <div class="row">
+      <div><label>Διάρκεια (λεπτά)</label><input id="aDuration" type="number" value="60" min="1"></div>
+      <div><label>Αμοιβή (€)</label><input id="aFee" type="number" min="0" step="0.5" placeholder="Από τον ασθενή"></div>
+    </div>
+    <label>Σημείωση ραντεβού (χωρίς διάγνωση)</label><input id="aNote" placeholder="π.χ. επίσκεψη κατ’ οίκον">
+    <div class="actions"><button onclick="saveAppointment()">Αποθήκευση ραντεβού</button><button class="secondary" onclick="clearAppointmentForm()">Καθαρισμός</button></div>
+  </div>
+  <div class="card"><h2>Προγραμματισμένα ραντεβού</h2><div class="row"><div><label>Από ημερομηνία</label><input id="filterDate" type="date" onchange="renderAppointments()"></div><div><label>Φίλτρο</label><select id="filterStatus" onchange="renderAppointments()"><option value="all">Όλα</option><option value="upcoming">Μελλοντικά</option><option value="done">Ολοκληρωμένα</option></select></div></div><div id="appointmentList"></div></div>
+</section>
+
+<section id="exercises" class="tab hidden">
+  <div class="card">
+    <h2>Δημιουργία ασκησιολογίου</h2>
+    <label>Ασθενής</label><select id="ePatient"></select>
+    <label>Τίτλος προγράμματος</label><input id="eTitle" placeholder="π.χ. Πρόγραμμα ασκήσεων στο σπίτι">
+    <label>Διάρκεια / συχνότητα</label><input id="eFrequency" placeholder="π.χ. καθημερινά, σύμφωνα με τις οδηγίες">
+    <hr>
+    <h3>Προσθήκη άσκησης</h3>
+    <label>Ονομασία άσκησης</label><input id="exName" placeholder="π.χ. Έκταση γόνατος καθιστός">
+    <div class="row">
+      <div><label>Σετ</label><input id="exSets" type="number" min="1" value="2"></div>
+      <div><label>Επαναλήψεις</label><input id="exReps" type="text" value="10" placeholder="π.χ. 10 ή 20 δευτ."></div>
+    </div>
+    <label>Οδηγίες / προφυλάξεις</label><textarea id="exNotes" placeholder="Οδηγίες που έχεις επιλέξει μετά την αξιολόγηση"></textarea>
+    <div class="actions"><button class="secondary" onclick="addExercise()">+ Προσθήκη άσκησης</button></div>
+    <div id="draftExercises"></div>
+    <div class="actions"><button onclick="savePlan()">Αποθήκευση ασκησιολογίου</button><button class="secondary" onclick="clearPlanForm()">Νέο πρόγραμμα</button></div>
+  </div>
+  <div class="card"><h2>Αποθηκευμένα προγράμματα</h2><div id="planList"></div></div>
+</section>
+<footer>Personal Physio Manager · Πρώτη έκδοση · Δεδομένα αποθηκεύονται τοπικά</footer>
+</main>
+<script>
+const KEY='ppm_v1_data';
+let db={patients:[],appointments:[],plans:[]}, draft=[];
+const $=id=>document.getElementById(id);
+function load(){try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');db={patients:x.patients||[],appointments:x.appointments||[],plans:x.plans||[]}}catch(e){alert('Δεν ήταν δυνατή η ανάγνωση των αποθηκευμένων δεδομένων. Κάνε επαναφορά από αντίγραφο ασφαλείας.')} }
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showTab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));renderAll();window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function patientName(id){return db.patients.find(p=>p.id===id)?.name||'Άγνωστος ασθενής'}
+function fillSelects(){['aPatient','ePatient'].forEach(id=>{const el=$(id),v=el.value;el.innerHTML='<option value="">Επιλογή ασθενούς</option>'+db.patients.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');if([...el.options].some(o=>o.value===v))el.value=v})}
+function savePatient(){
+ const name=$('pName').value.trim();if(!name){alert('Συμπλήρωσε όνομα ή κωδικό ασθενούς.');return}
+ const id=$('patientId').value||uid(),p={id,name,phone:$('pPhone').value.trim(),area:$('pArea').value.trim(),fee:Number($('pFee').value)||0,frequency:$('pFrequency').value.trim(),notes:$('pNotes').value.trim()};
+ const i=db.patients.findIndex(x=>x.id===id);if(i>=0)db.patients[i]=p;else db.patients.push(p);clearPatientForm();persist();alert('Ο ασθενής αποθηκεύτηκε.');
+}
+function clearPatientForm(){['patientId','pName','pPhone','pArea','pFee','pFrequency','pNotes'].forEach(id=>$(id).value='')}
+function editPatient(id){const p=db.patients.find(x=>x.id===id);if(!p)return;$('patientId').value=p.id;$('pName').value=p.name;$('pPhone').value=p.phone;$('pArea').value=p.area;$('pFee').value=p.fee||'';$('pFrequency').value=p.frequency;$('pNotes').value=p.notes;window.scrollTo(0,0)}
+function deletePatient(id){if(!confirm('Να διαγραφεί ο ασθενής; Τα σχετικά ραντεβού και προγράμματα δεν διαγράφονται αυτόματα.'))return;db.patients=db.patients.filter(p=>p.id!==id);persist()}
+function renderPatients(){const q=($('patientSearch').value||'').toLowerCase();const arr=db.patients.filter(p=>(p.name+' '+p.area).toLowerCase().includes(q));$('patientList').innerHTML=arr.length?arr.map(p=>`<div class="item"><strong>${esc(p.name)}</strong><p>${esc(p.area)} · ${p.fee? p.fee+'€':''} · ${esc(p.phone)}</p><p>${esc(p.frequency)}</p><div class="actions"><button class="small secondary" onclick="editPatient('${p.id}')">Επεξεργασία</button><button class="small danger" onclick="deletePatient('${p.id}')">Διαγραφή</button></div></div>`).join(''):'<div class="empty">Δεν υπάρχουν ασθενείς.</div>'}
+function saveAppointment(){
+ const pid=$('aPatient').value,date=$('aDate').value,time=$('aTime').value;if(!pid||!date||!time){alert('Επίλεξε ασθενή, ημερομηνία και ώρα.');return}
+ const id=$('appointmentId').value||uid(),p=db.patients.find(x=>x.id===pid),a={id,pid,date,time,duration:Number($('aDuration').value)||60,fee:$('aFee').value===''?(p?.fee||0):Number($('aFee').value),note:$('aNote').value.trim(),done:false};
+ const i=db.appointments.findIndex(x=>x.id===id);if(i>=0)db.appointments[i]={...db.appointments[i],...a};else db.appointments.push(a);clearAppointmentForm();persist();alert('Το ραντεβού αποθηκεύτηκε.');
+}
+function clearAppointmentForm(){['appointmentId','aDate','aTime','aNote','aFee'].forEach(id=>$(id).value='');$('aDuration').value=60}
+function editAppointment(id){const a=db.appointments.find(x=>x.id===id);if(!a)return;$('appointmentId').value=a.id;$('aPatient').value=a.pid;$('aDate').value=a.date;$('aTime').value=a.time;$('aDuration').value=a.duration;$('aFee').value=a.fee;$('aNote').value=a.note;showTab('appointments')}
+function deleteAppointment(id){if(confirm('Να διαγραφεί το ραντεβού;')){db.appointments=db.appointments.filter(a=>a.id!==id);persist()}}
+function sms(id,type){const a=db.appointments.find(x=>x.id===id),p=db.patients.find(x=>x.id===a?.pid);if(!a||!p?.phone){alert('Δεν υπάρχει αποθηκευμένο τηλέφωνο για αυτόν τον ασθενή.');return}
+ let msg=type==='road'?`Καλησπέρα σας! Ξεκίνησα και βρίσκομαι καθ’ οδόν για το ραντεβού μας στις ${a.time}.`:`Υπενθύμιση για το ραντεβού μας αύριο στις ${a.time}. Παρακαλώ ενημερώστε με αν χρειάζεται αλλαγή.`;
+ const sep=/iPhone|iPad/i.test(navigator.userAgent)?'&':'?';location.href='sms:'+encodeURIComponent(p.phone)+sep+'body='+encodeURIComponent(msg);
+}
+function markDone(id){const a=db.appointments.find(x=>x.id===id);if(a){a.done=!a.done;persist()}}
+function appointmentHTML(a){return `<div class="item"><strong>${esc(patientName(a.pid))}</strong><p><span class="pill">${esc(a.date)} · ${esc(a.time)}</span> ${a.fee||0}€ · ${a.duration} λεπτά</p><p>${esc(a.note)}</p><div class="actions"><button class="small" onclick="sms('${a.id}','road')">Είμαι στον δρόμο · SMS</button><button class="small secondary" onclick="sms('${a.id}','reminder')">Υπενθύμιση · SMS</button><button class="small secondary" onclick="markDone('${a.id}')">${a.done?'Αναίρεση ολοκλήρωσης':'Ολοκληρώθηκε'}</button><button class="small secondary" onclick="editAppointment('${a.id}')">Επεξεργασία</button><button class="small danger" onclick="deleteAppointment('${a.id}')">Διαγραφή</button></div></div>`}
+function renderAppointments(){const filter=$('filterDate').value,status=$('filterStatus').value;let arr=[...db.appointments].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));if(filter)arr=arr.filter(a=>a.date>=filter);if(status==='upcoming')arr=arr.filter(a=>!a.done);if(status==='done')arr=arr.filter(a=>a.done);$('appointmentList').innerHTML=arr.length?arr.map(appointmentHTML).join(''):'<div class="empty">Δεν υπάρχουν ραντεβού για τα επιλεγμένα φίλτρα.</div>'}
+function addExercise(){const name=$('exName').value.trim();if(!name){alert('Γράψε την ονομασία της άσκησης.');return}draft.push({name,sets:$('exSets').value||'1',reps:$('exReps').value||'',notes:$('exNotes').value.trim()});['exName','exNotes'].forEach(id=>$(id).value='');$('exSets').value=2;$('exReps').value=10;renderDraft()}
+function renderDraft(){$('draftExercises').innerHTML=draft.map((e,i)=>`<div class="item"><strong>${esc(e.name)}</strong><p>${esc(e.sets)} σετ · ${esc(e.reps)} επαναλήψεις</p><p>${esc(e.notes)}</p><button class="small danger" onclick="draft.splice(${i},1);renderDraft()">Αφαίρεση</button></div>`).join('')}
+function savePlan(){const pid=$('ePatient').value,title=$('eTitle').value.trim();if(!pid||!title||!draft.length){alert('Επίλεξε ασθενή, τίτλο και τουλάχιστον μία άσκηση.');return}db.plans.push({id:uid(),pid,title,frequency:$('eFrequency').value.trim(),exercises:[...draft],created:new Date().toISOString()});clearPlanForm();persist();alert('Το ασκησιολόγιο αποθηκεύτηκε.')}
+function clearPlanForm(){['eTitle','eFrequency'].forEach(id=>$(id).value='');draft=[];renderDraft()}
+function planText(p){return `${p.title}\nΓια: ${patientName(p.pid)}\nΣυχνότητα: ${p.frequency}\n\n`+p.exercises.map((e,i)=>`${i+1}. ${e.name}\n${e.sets} σετ × ${e.reps}\n${e.notes}`).join('\n\n')+'\n\nΑκολουθήστε μόνο τις οδηγίες του φυσικοθεραπευτή σας.'}
+function sharePlan(id){const p=db.plans.find(x=>x.id===id);if(!p)return;const text=planText(p);if(navigator.share){navigator.share({title:p.title,text}).catch(()=>copyText(text))}else copyText(text)}
+function copyText(t){if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>alert('Το ασκησιολόγιο αντιγράφηκε.')).catch(()=>prompt('Αντέγραψε το κείμενο:',t));else prompt('Αντέγραψε το κείμενο:',t)}
+function deletePlan(id){if(confirm('Να διαγραφεί το ασκησιολόγιο;')){db.plans=db.plans.filter(p=>p.id!==id);persist()}}
+function renderPlans(){$('planList').innerHTML=db.plans.length?[...db.plans].reverse().map(p=>`<div class="item"><strong>${esc(p.title)}</strong><p>${esc(patientName(p.pid))} · ${p.exercises.length} ασκήσεις</p><p>${esc(p.frequency)}</p><div class="actions"><button class="small" onclick="sharePlan('${p.id}')">Κοινοποίηση / αποστολή</button><button class="small secondary" onclick="copyText(planText(db.plans.find(x=>x.id==='${p.id}')))">Αντιγραφή</button><button class="small danger" onclick="deletePlan('${p.id}')">Διαγραφή</button></div></div>`).join(''):'<div class="empty">Δεν έχουν αποθηκευτεί προγράμματα.</div>'}
+function renderHome(){const today=new Date().toISOString().slice(0,10),arr=db.appointments.filter(a=>a.date===today).sort((a,b)=>a.time.localeCompare(b.time));$('todayCount').textContent=arr.length;$('patientCount').textContent=db.patients.length;$('homeAppointments').innerHTML=arr.length?arr.map(appointmentHTML).join(''):'<div class="empty">Δεν έχεις ραντεβού καταχωρισμένα για σήμερα.</div>'}
+function renderAll(){fillSelects();renderPatients();renderAppointments();renderPlans();renderDraft();renderHome()}
+function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='physio-manager-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)}
+function importData(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!Array.isArray(x.patients)||!Array.isArray(x.appointments)||!Array.isArray(x.plans))throw Error();if(!confirm('Η επαναφορά θα αντικαταστήσει τα υπάρχοντα δεδομένα. Συνέχεια;'))return;db=x;persist();alert('Η επαναφορά ολοκληρώθηκε.')}catch(e){alert('Το αρχείο αντιγράφου δεν είναι έγκυρο.')}};r.readAsText(f);ev.target.value=''}
+load();$('aDate').value=new Date().toISOString().slice(0,10);$('filterDate').value=new Date().toISOString().slice(0,10);renderAll();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
